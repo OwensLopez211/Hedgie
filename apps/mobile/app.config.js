@@ -29,7 +29,7 @@ export default {
       output: "static",
       favicon: "./assets/favicon.png"
     },
-    plugins: ["expo-router", "expo-secure-store"],
+    plugins: ["expo-router"],
     experiments: {
       typedRoutes: true
     },
