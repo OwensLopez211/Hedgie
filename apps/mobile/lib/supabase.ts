@@ -1,9 +1,14 @@
 import { createClient } from '@supabase/supabase-js';
-import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
 const supabaseUrl = 'https://hqpecgvytamdvwofyvmp.supabase.co';
 const supabaseAnonKey = 'sb_publishable_hoXmuFfUF7sToht_YbUGBg_kPpzvzR2';
+
+// Lazy load SecureStore only on native platforms
+let SecureStore: typeof import('expo-secure-store') | null = null;
+if (Platform.OS !== 'web') {
+  SecureStore = require('expo-secure-store');
+}
 
 // Custom storage adapter for Supabase Auth
 const ExpoSecureStoreAdapter = {
@@ -15,7 +20,7 @@ const ExpoSecureStoreAdapter = {
         }
         return null;
       }
-      return await SecureStore.getItemAsync(key);
+      return await SecureStore?.getItemAsync(key) ?? null;
     } catch {
       return null;
     }
@@ -28,7 +33,7 @@ const ExpoSecureStoreAdapter = {
         }
         return;
       }
-      await SecureStore.setItemAsync(key, value);
+      await SecureStore?.setItemAsync(key, value);
     } catch {
       // Ignore storage errors during SSR
     }
@@ -41,7 +46,7 @@ const ExpoSecureStoreAdapter = {
         }
         return;
       }
-      await SecureStore.deleteItemAsync(key);
+      await SecureStore?.deleteItemAsync(key);
     } catch {
       // Ignore storage errors during SSR
     }
