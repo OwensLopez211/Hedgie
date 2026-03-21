@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 // Simple storage helper that works on web
 const storage = {
@@ -92,26 +92,21 @@ interface ThemeProviderProps {
   children: ReactNode;
 }
 
-export function ThemeProvider({ children }: ThemeProviderProps) {
-  const [theme, setThemeState] = useState<ThemeMode>('dark');
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    loadTheme();
-  }, []);
-
-  function loadTheme() {
-    try {
-      const savedTheme = storage.getItem(THEME_STORAGE_KEY);
-      if (savedTheme === 'light' || savedTheme === 'dark') {
-        setThemeState(savedTheme);
-      }
-    } catch (error) {
-      console.error('Failed to load theme:', error);
-    } finally {
-      setIsLoading(false);
+// Get initial theme synchronously
+function getInitialTheme(): ThemeMode {
+  try {
+    const savedTheme = storage.getItem(THEME_STORAGE_KEY);
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      return savedTheme;
     }
+  } catch {
+    // Ignore errors
   }
+  return 'dark';
+}
+
+export function ThemeProvider({ children }: ThemeProviderProps) {
+  const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
 
   function setTheme(newTheme: ThemeMode) {
     try {
@@ -129,11 +124,6 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 
   const colors = theme === 'dark' ? darkTheme : lightTheme;
   const isDark = theme === 'dark';
-
-  // Don't render until theme is loaded to prevent flash
-  if (isLoading) {
-    return null;
-  }
 
   return (
     <ThemeContext.Provider value={{ theme, colors, toggleTheme, setTheme, isDark }}>
