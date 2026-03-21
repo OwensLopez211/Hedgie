@@ -3,17 +3,7 @@
   "outputDirectory": "apps/mobile/dist",
   "installCommand": "npm install",
   "framework": null,
-  "trailingSlash": false,
-  "cleanUrls": true,
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
-      ]
-    }
-  ],
   "rewrites": [
-    { "source": "/((?!_expo|assets|favicon).*)", "destination": "/index.html" }
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
