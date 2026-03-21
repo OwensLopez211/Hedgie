@@ -1,10 +1,7 @@
 import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
 import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
-// Uncomment when you have a video file:
-// import { Video, ResizeMode } from 'expo-av';
 
 const { height } = Dimensions.get('window');
 
@@ -13,13 +10,8 @@ export default function WelcomeScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Animated Background Gradient (fallback or always) */}
-      <LinearGradient
-        colors={['#0f0f1a', '#1a1a2e', '#0f2f1a', '#1a1a2e', '#0f0f1a']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.animatedBackground}
-      />
+      {/* Background */}
+      <View style={[styles.animatedBackground, { backgroundColor: '#1a1a2e' }]} />
 
       {/* Decorative Elements */}
       <View style={styles.decorativeContainer}>
@@ -28,27 +20,8 @@ export default function WelcomeScreen() {
         <View style={[styles.decorativeCircle, styles.circle3]} />
       </View>
 
-      {/* Background Video (optional) - uncomment when you have a video file */}
-      {/*
-      {showVideo && (
-        <Video
-          ref={videoRef}
-          source={require('@/assets/videos/welcome-bg.mp4')}
-          style={styles.backgroundVideo}
-          resizeMode={ResizeMode.COVER}
-          shouldPlay
-          isLooping
-          isMuted
-          onError={handleVideoError}
-        />
-      )}
-      */}
-
-      {/* Gradient Overlay */}
-      <LinearGradient
-        colors={['rgba(15, 15, 26, 0.3)', 'rgba(15, 15, 26, 0.6)', 'rgba(15, 15, 26, 0.95)']}
-        style={styles.gradient}
-      />
+      {/* Overlay */}
+      <View style={[styles.gradient, { backgroundColor: 'rgba(15, 15, 26, 0.6)' }]} />
 
       {/* Content */}
       <View style={styles.content}>
