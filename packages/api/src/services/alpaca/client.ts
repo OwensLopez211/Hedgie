@@ -30,11 +30,11 @@ async function fetchMarketData<T>(endpoint: string): Promise<T> {
   });
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: response.statusText }));
-    throw new Error(error.message || `API error: ${response.status}`);
+    const errorData = await response.json().catch(() => ({ message: response.statusText })) as { message?: string };
+    throw new Error(errorData.message || `API error: ${response.status}`);
   }
 
-  return response.json();
+  return response.json() as Promise<T>;
 }
 
 export async function getAccount(): Promise<AlpacaAccount> {
@@ -58,7 +58,15 @@ export async function getPosition(symbol: string): Promise<AlpacaPosition | null
 }
 
 export async function getOrders(status: 'open' | 'closed' | 'all' = 'all'): Promise<AlpacaOrder[]> {
-  const orders = await alpaca.getOrders({ status, limit: 100 });
+  const orders = await alpaca.getOrders({
+    status,
+    limit: 100,
+    until: undefined,
+    after: undefined,
+    direction: undefined,
+    nested: undefined,
+    symbols: undefined
+  } as any);
   return orders as unknown as AlpacaOrder[];
 }
 
