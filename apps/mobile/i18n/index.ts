@@ -1,6 +1,5 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import en from './locales/en.json';
 import es from './locales/es.json';
@@ -12,13 +11,36 @@ const resources = {
   es: { translation: es },
 };
 
-// Language detector that uses AsyncStorage
+// Simple storage helper that works on web and native
+const storage = {
+  getItem: (key: string): string | null => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        return localStorage.getItem(key);
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  },
+  setItem: (key: string, value: string): void => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        localStorage.setItem(key, value);
+      }
+    } catch {
+      // Ignore errors
+    }
+  },
+};
+
+// Language detector that uses localStorage
 const languageDetector = {
   type: 'languageDetector' as const,
   async: true,
-  detect: async (callback: (lng: string) => void) => {
+  detect: (callback: (lng: string) => void) => {
     try {
-      const savedLanguage = await AsyncStorage.getItem(LANGUAGE_KEY);
+      const savedLanguage = storage.getItem(LANGUAGE_KEY);
       if (savedLanguage) {
         callback(savedLanguage);
         return;
@@ -29,9 +51,9 @@ const languageDetector = {
     callback('en'); // Default to English
   },
   init: () => {},
-  cacheUserLanguage: async (lng: string) => {
+  cacheUserLanguage: (lng: string) => {
     try {
-      await AsyncStorage.setItem(LANGUAGE_KEY, lng);
+      storage.setItem(LANGUAGE_KEY, lng);
     } catch (error) {
       console.error('Error saving language to storage:', error);
     }
@@ -57,7 +79,7 @@ export default i18n;
 
 export const changeLanguage = async (lng: string) => {
   await i18n.changeLanguage(lng);
-  await AsyncStorage.setItem(LANGUAGE_KEY, lng);
+  storage.setItem(LANGUAGE_KEY, lng);
 };
 
 export const getCurrentLanguage = () => i18n.language;

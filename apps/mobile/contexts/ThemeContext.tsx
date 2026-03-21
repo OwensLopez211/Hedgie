@@ -1,5 +1,27 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+
+// Simple storage helper that works on web
+const storage = {
+  getItem: (key: string): string | null => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        return localStorage.getItem(key);
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  },
+  setItem: (key: string, value: string): void => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        localStorage.setItem(key, value);
+      }
+    } catch {
+      // Ignore errors
+    }
+  },
+};
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -78,9 +100,9 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     loadTheme();
   }, []);
 
-  async function loadTheme() {
+  function loadTheme() {
     try {
-      const savedTheme = await AsyncStorage.getItem(THEME_STORAGE_KEY);
+      const savedTheme = storage.getItem(THEME_STORAGE_KEY);
       if (savedTheme === 'light' || savedTheme === 'dark') {
         setThemeState(savedTheme);
       }
@@ -91,9 +113,9 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     }
   }
 
-  async function setTheme(newTheme: ThemeMode) {
+  function setTheme(newTheme: ThemeMode) {
     try {
-      await AsyncStorage.setItem(THEME_STORAGE_KEY, newTheme);
+      storage.setItem(THEME_STORAGE_KEY, newTheme);
       setThemeState(newTheme);
     } catch (error) {
       console.error('Failed to save theme:', error);
